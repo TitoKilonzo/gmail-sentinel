@@ -1,0 +1,26 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-google-grey-50 text-slate-900 antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+textarea,
+input,
+button,
+select {
+  font: inherit;
+}

@@ -1,12 +1,14 @@
 /**
- * triage.js — Analyze emails with Claude AI
+ * triage.js — Analyze emails with Gemini AI
  */
 
 require("dotenv").config({ path: require("path").join(__dirname, "../.env") });
-const Anthropic = require("@anthropic-ai/sdk");
+const axios = require("axios");
 const logger = require("./logger");
 
-const client = new Anthropic.default({ apiKey: process.env.ANTHROPIC_API_KEY });
+const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
+const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-1.5-mini";
+const GEMINI_ENDPOINT = process.env.GEMINI_API_URL || `https://generativelanguage.googleapis.com/v1/models/${GEMINI_MODEL}:generate`;
 
 const SYSTEM_PROMPT = `You are an expert email triage assistant for Tito Kilonzo, 
 a Back-End Developer and founder of SynthLink Technologies in Nairobi, Kenya.
@@ -47,20 +49,29 @@ ${email.body || email.snippet}
 `.trim();
 
   try {
-    const response = await client.messages.create({
-      model: "claude-sonnet-4-20250514",
-      max_tokens: 1000,
-      system: SYSTEM_PROMPT,
-      messages: [
-        {
-          role: "user",
-          content: `Analyze this email:\n\n${emailContent}`,
-        },
-      ],
+    if (!GEMINI_API_KEY) {
+      throw new Error("Missing GEMINI_API_KEY in environment");
+    }
+
+    const payload = {
+      prompt: {
+        text: `${SYSTEM_PROMPT}\n\nAnalyze this email:\n\n${emailContent}`,
+      },
+      temperature: 0.15,
+      maxOutputTokens: 900,
+      candidateCount: 1,
+    };
+
+    const response = await axios.post(GEMINI_ENDPOINT, payload, {
+      headers: {
+        Authorization: `Bearer ${GEMINI_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      timeout: 60000,
     });
 
-    const text = response.content.map(b => b.text || "").join("");
-    const clean = text.replace(/```json|```/g, "").trim();
+    const output = response.data?.candidates?.[0]?.output || response.data?.candidates?.[0]?.content || response.data?.outputText || "";
+    const clean = String(output).replace(/```json|```/g, "").trim();
     const result = JSON.parse(clean);
 
     logger.info(`🤖 Triaged: "${email.subject}" → ${result.urgency}`);
@@ -91,7 +102,6 @@ async function triageMultiple(emails) {
   for (const email of emails) {
     const result = await triageEmail(email);
     results.push(result);
-    // Small delay to respect API rate limits
     await new Promise(r => setTimeout(r, 300));
   }
   return results;

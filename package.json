@@ -1,7 +1,7 @@
 {
   "name": "gmail-sentinel",
   "version": "1.1.0",
-  "description": "Automated Gmail triage with Claude AI + Africa's Talking SMS alerts",
+  "description": "Automated Gmail triage with Gemini AI + Africa's Talking SMS alerts",
   "main": "src/index.js",
   "scripts": {
     "start": "node src/index.js",
@@ -9,11 +9,12 @@
     "test-triage": "node src/test-triage.js"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.24.0",
-    "axios": "^1.6.0",
+    "axios": "^1.7.6",
+    "cors": "^2.8.5",
     "dotenv": "^16.0.3",
-    "googleapis": "^140.0.0",
-    "node-cron": "^3.0.3",
+    "express": "^4.18.4",
+    "googleapis": "^171.4.0",
+    "node-cron": "^4.2.1",
     "open": "^9.1.0",
     "winston": "^3.11.0"
   },

@@ -1,5 +1,5 @@
 /**
- * test-triage.js — Test Claude triage without Gmail connection
+ * test-triage.js — Test Gemini triage without Gmail connection
  * Run: node src/test-triage.js
  */
 

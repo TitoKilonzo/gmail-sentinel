@@ -4,3 +4,4 @@ token.json
 processed_ids.json
 logs/
 *.log
+.env.example
